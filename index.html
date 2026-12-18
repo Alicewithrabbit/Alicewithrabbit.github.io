@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dr. Chong Wu (吳崇) | Research</title>
   <meta name="description" content="Chong Wu's research on AI infrastructure and the theory of foundation models. Selected publications, open-source software, and contact information.">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=820337b">
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -25,7 +25,16 @@
   <main id="content">
     <section class="intro" id="about" aria-labelledby="name">
       <div class="wrap intro-grid">
-        <img class="portrait" src="assets/chong-wu.jpg" alt="Portrait of Chong Wu" width="160" height="160">
+        <div class="portrait-panel">
+          <img class="portrait" src="assets/altair-fuzzy-slic.webp" alt="Altair from Re:CREATORS with Fuzzy SLIC superpixel boundaries" width="540" height="540">
+          <p class="views">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+              <path d="M2 12Q6 5 12 5t10 7q-4 7-10 7T2 12Z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            Page views <strong id="page-views">—</strong>
+          </p>
+        </div>
         <div class="identity">
           <h1 id="name">Dr. Chong Wu <span lang="zh-Hant">吳崇</span></h1>
           <p class="position">AI Researcher at Leibniz</p>
@@ -240,5 +249,33 @@
       </section>
     </div>
   </main>
+  <script type="module">
+    async function countView() {
+      const home = "https://alicewithrabbit.github.io";
+      if (location.origin !== home || !["/", "/index.html"].includes(location.pathname)) return;
+
+      const counter = document.getElementById("page-views");
+      try {
+        const response = await fetch("https://events.vercount.one/api/v2/log", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "omit",
+          referrerPolicy: "no-referrer",
+          body: JSON.stringify({ url: home + "/" }),
+          signal: AbortSignal.timeout(5000)
+        });
+        const result = await response.json();
+        const views = result.data?.page_pv;
+        if (!response.ok || result.status !== "success" || !Number.isSafeInteger(views) || views < 1) {
+          throw new Error("Page view count unavailable");
+        }
+        counter.textContent = views.toLocaleString("en-US");
+      } catch {
+        counter.closest(".views").hidden = true;
+      }
+    }
+
+    countView();
+  </script>
 </body>
 </html>
